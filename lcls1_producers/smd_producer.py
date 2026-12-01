@@ -95,9 +95,12 @@ def define_dets(run):
             if detname in roi_args:
                 for ROI in roi_args[detname]:
                     pjs = ROI.pop('pj',[])
+                    specs = ROI.pop('spec',[])
                     rfunc = ROIFunc(**ROI)
                     for pj in pjs:
                         rfunc.addFunc(projectionFunc(**pj))
+                    for spec in specs:
+                        rfunc.addFunc(spectrumFunc(**spec))
                     det.addFunc(rfunc)
             # Azimuthal binning
             if detname in azint_args:
