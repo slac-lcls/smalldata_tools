@@ -179,9 +179,9 @@ def fillUxiDict(fname, xtcBeginTime, xtcEndTime, uxiDict, debug=False):
 
 
 def read_uxi(fname, returnConfig=False):
-    header = re.compile("#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
-    config_pat = re.compile("#\s+Config:\s+(?P<conf>.*)")
-    pat = re.compile("\s+")
+    header = re.compile(r"#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
+    config_pat = re.compile(r"#\s+Config:\s+(?P<conf>.*)")
+    pat = re.compile(r"\s+")
     config = None
     Metadata = None
     MetadataList = []
@@ -236,9 +236,9 @@ def read_uxi(fname, returnConfig=False):
 
 
 def uxi_pedestal(fname):
-    header = re.compile("#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
-    config_pat = re.compile("#\s+Config:\s+(?P<conf>.*)")
-    pat = re.compile("\s+")
+    header = re.compile(r"#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
+    config_pat = re.compile(r"#\s+Config:\s+(?P<conf>.*)")
+    pat = re.compile(r"\s+")
     config = None
     Metadata = None
     MetadataList = []
@@ -299,9 +299,9 @@ def uxi_pedestal(fname):
 
 
 def get_uxi_timestamps(fname):
-    header = re.compile("#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
-    config_pat = re.compile("#\s+Config:\s+(?P<conf>.*)")
-    pat = re.compile("\s+")
+    header = re.compile(r"#\s+Frame\s+header\s+info:\s+(?P<meta>.*)")
+    config_pat = re.compile(r"#\s+Config:\s+(?P<conf>.*)")
+    pat = re.compile(r"\s+")
     config = None
     Metadata = None
     MetadataList = []
