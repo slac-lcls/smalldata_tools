@@ -69,15 +69,15 @@ class dropletFunc(DetObjectFunc):
         self._compData = np.ones_like(self._mask).astype(float)
         if self.useRms:
             if len(self._rms.shape) > len(det.mask.shape):
-                #this is for gain switching detectors
-                # we assume that the noise will be read out with 
+                # this is for gain switching detectors
+                # we assume that the noise will be read out with
                 # the highest gain and hence use gain[0]
                 # here, the gain has always been ADU/keV and we hence divide
                 self._compData *= self._rms[0] / det.gain[0]
             else:
                 # for the epix100 in LCLS2, raw._gain() is also ADU/keV
                 # for LCLS1, det.gain() is keV/ADU
-                if det.gain.mean()<1:
+                if det.gain.mean() < 1:
                     self._compData *= self._rms * det.gain
                 else:
                     self._compData *= self._rms / det.gain
