@@ -329,7 +329,8 @@ class spectrumFunc(DetObjectFunc):
         if self.bins is None:
             print("need bins as a list to rebin data to!")
             return None
-        self.bins = getBins(self.bins)
+        if not isinstance(self.bins, np.ndarray):
+            self.bins = getBins(self.bins)
 
     def process(self, data):
         if isinstance(data, np.ma.masked_array):
