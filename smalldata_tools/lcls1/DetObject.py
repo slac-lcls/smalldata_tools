@@ -1154,7 +1154,7 @@ class EpixObject(TiledCameraObject):
         # gains for epix100 are the inverse of the gains of the
         # gain switching detectors in the highest gain (changed for LCLS2)
         # invert this here so that we can use the same code for droplet rms mode
-        self.gain = 1./self.gain
+        self.gain = 1.0 / self.gain
 
         epixCfg = env.configStore().get(psana.Epix.Config100aV2, self.det.source)
         self.carrierId0 = epixCfg.carrierId0()
