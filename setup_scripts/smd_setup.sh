@@ -108,6 +108,7 @@ echo "... Done."
 chmod -R o+r $SDF_BASE/results/smalldata_tools
 chmod o+x $SDF_BASE/results/smalldata_tools
 chmod -R o+x $SDF_BASE/results/smalldata_tools/arp_scripts
+chmod -R o+x $SDF_BASE/results/smalldata_tools/summaries
 chmod -R o+x $SDF_BASE/results/smalldata_tools/lcls1_producers
 chmod -R o+x $SDF_BASE/results/smalldata_tools/lcls2_producers
 
