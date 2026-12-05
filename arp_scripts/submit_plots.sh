@@ -20,8 +20,6 @@ $(basename "$0"):
 			Run interactively
 		-p|--pedestals
 			plot the pedestals instead
-		-b|--bld
-			output selected BLD data in a text file (MEC style)
 EOF
 
 }
@@ -64,10 +62,6 @@ do
 			INTERACTIVE=true
 			shift
 			;;
-		-p|--pedestals)
-			PEDESTAL=true
-			shift
-			;;
 		-b|--bld)
 			BLD=true
 			shift
@@ -97,20 +91,11 @@ if echo $LCLS2_HUTCHES | grep -iw $HUTCH > /dev/null; then
     source $SIT_ENV_DIR/sw/conda2/manage/bin/psconda.sh
     ABS_PATH=`echo $MYDIR | sed  s/arp_scripts/summaries/g`
     PLOT_PY=BeamlineSummaryPlots_$HUTCH
-    if [[ -v PEDESTAL ]]; then
-        PLOT_PY=PedestalPlot_lcls2
-    fi
 else
     source $SIT_ENV_DIR/sw/conda1/manage/bin/psconda.sh
     #conda activate ana-4.0.16-py3
     ABS_PATH=`echo $MYDIR | sed  s/arp_scripts/summaries/g`
     PLOT_PY=BeamlineSummaryPlots_$HUTCH
-    if [[ -v PEDESTAL ]]; then
-        PLOT_PY=PedestalPlot_lcls1
-    elif [[ -v BLD ]]; then
-        ABS_PATH=`echo $MYDIR | sed  s/arp_scripts/producers/g`
-        PLOT_PY=BldEpics
-    fi
 fi
 
 echo calling $ABS_PATH/$PLOT_PY.py $@
