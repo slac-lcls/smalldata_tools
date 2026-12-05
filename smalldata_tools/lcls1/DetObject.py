@@ -307,7 +307,7 @@ class DetObjectClass(object):
         """
         set a local gain.
         This file is supposed to be applied on top of whatever corrections DetObject will apply, given the common mode
-        For consistency with the default gain (is present), this value is expected to be ADU/keV 
+        For consistency with the default gain (is present), this value is expected to be ADU/keV
             and requires division
         """
         self.local_gain = gain
