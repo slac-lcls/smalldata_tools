@@ -1226,7 +1226,7 @@ class EpixObject(TiledCameraObject):
             and self.gain.shape == self.evt.dat.shape
             and self.common_mode in [45, 46, 47]
         ):
-            self.evt.dat *= self.gain  # apply gain after own common mode correction
+            self.evt.dat /= self.gain  # apply gain after own common mode correction
 
         # correct for area of pixels.
         if self.areas is not None:
