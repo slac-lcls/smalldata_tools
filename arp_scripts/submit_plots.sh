@@ -62,10 +62,6 @@ do
 			INTERACTIVE=true
 			shift
 			;;
-		-b|--bld)
-			BLD=true
-			shift
-			;;
         *)
             POSITIONAL+=("$1")
 			shift
