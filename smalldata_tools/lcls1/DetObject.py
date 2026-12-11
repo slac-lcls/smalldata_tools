@@ -307,6 +307,8 @@ class DetObjectClass(object):
         """
         set a local gain.
         This file is supposed to be applied on top of whatever corrections DetObject will apply, given the common mode
+        For consistency with the default gain (is present), this value is expected to be ADU/keV
+            and requires division
         """
         self.local_gain = gain
 
@@ -554,7 +556,7 @@ class CameraObject(DetObjectClass):
                     and self.gain.mean() != 1.0
                 ):
                     if self.gain.shape == self.evt.dat.shape:
-                        self.evt.dat *= self.gain
+                        self.evt.dat /= self.gain
         elif self.common_mode % 100 == 30:
             self.evt.dat = self.det.calib(evt)
         # override gain if desired
@@ -564,7 +566,7 @@ class CameraObject(DetObjectClass):
             and self._gainSwitching is False
             and self.local_gain.shape == self.evt.dat.shape
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
         self._getRawShape()
 
 
@@ -1007,7 +1009,7 @@ class JungfrauObject(TiledCameraObject):
             and self.local_gain.shape == self.evt.dat.shape
             and self.common_mode in [7, 71, 72, 0]
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
 
         # correct for area of pixels.
         if self.areas is not None:
@@ -1085,7 +1087,7 @@ class CsPadObject(TiledCameraObject):
             and self.local_gain.shape == self.evt.dat.shape
             and self.common_mode in [1, 5, 55, 10]
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
 
         # correct for area of pixels.
         if self.areas is not None:
@@ -1151,6 +1153,11 @@ class EpixObject(TiledCameraObject):
                 self._common_mode_list,
             )
         self.pixelsize = [50e-6]
+        # gains for epix100 are the inverse of the gains of the
+        # gain switching detectors in the highest gain (changed for LCLS2)
+        # invert this here so that we can use the same code for droplet rms mode
+        if self.gain is not None:
+            self.gain = 1.0 / self.gain
 
         epixCfg = env.configStore().get(psana.Epix.Config100aV2, self.det.source)
         self.carrierId0 = epixCfg.carrierId0()
@@ -1215,14 +1222,14 @@ class EpixObject(TiledCameraObject):
             and self.local_gain.shape == self.evt.dat.shape
             and self.common_mode in [6, 36, 34, 3, 4, 45, 46, 47]
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
         elif (
             self.local_gain is None
             and self.gain is not None
             and self.gain.shape == self.evt.dat.shape
             and self.common_mode in [45, 46, 47]
         ):
-            self.evt.dat *= self.gain  # apply gain after own common mode correction
+            self.evt.dat /= self.gain  # apply gain after own common mode correction
 
         # correct for area of pixels.
         if self.areas is not None:
@@ -1405,7 +1412,7 @@ class Epix10kObject(TiledCameraObject):
             and self.local_gain.shape == self.evt.dat.shape
             and self.common_mode in [1, 5, 55, 10]
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
 
         # correct for area of pixels.
         if self.areas is not None:
@@ -1483,7 +1490,6 @@ class Epix10k2MObject(TiledCameraObject):
             80,
             84,
             81,
-            82,
             85,
             180,
             181,
@@ -1682,54 +1688,6 @@ class Epix10k2MObject(TiledCameraObject):
                         + dat_dat[gain_dat > 1] * self.nomGain[5]
                     )
                     # self.evt.dat = dat_dat[gain_dat==0]*100./3.+dat_dat[gain_dat>1]*100.
-        elif self.common_mode % 100 == 82:  # use new common mode.
-            raw_dat = self.det.raw_data(evt)
-            gain_dat = raw_dat & 0xC000
-            # get the calibration rows.
-            try:
-                epixCalRows = evt.get(
-                    psana.Epix.ArrayV1, psana.Source(self.det.alias)
-                ).calibrationRows()
-                self.evt.__dict__["env_calibRows"] = epixCalRows
-            except:
-                epixCalRows = None
-
-            if len(self.ped.shape) == 3:
-                print("own pedestal...")
-                dat_dat = (raw_dat & 0x3FFF) - self.ped
-            else:
-                ped = np.zeros_like(self.ped[0])
-                # make pedestal from normal calibration 7-array based on gain mode.
-                if self.gainSetting == 1:
-                    ped = self.ped[3][gain_dat == 0] + self.ped[4][gain_dat > 1]
-                elif self.gainSetting == 2:
-                    ped = self.ped[5][gain_dat == 0] + self.ped[6][gain_dat > 1]
-                else:
-                    if np.abs(self.pixelGain.mean() - self.nomGain[0]) < 0.01:
-                        ped = self.ped[0]
-                    elif np.abs(self.pixelGain.mean() - self.nomGain[1]) < 0.01:
-                        ped = self.ped[1]
-                    elif np.abs(self.pixelGain.mean() - self.nomGain[2]) < 0.01:
-                        ped = self.ped[2]
-                dat_dat = (raw_dat & 0x3FFF) - ped
-
-            if self.gainSetting == 0:
-                evt_dat = dat_dat * self.pixelGain
-            elif self.gainSetting == 1:
-                evt_dat = (
-                    dat_dat[gain_dat == 0] + dat_dat[gain_dat > 1] * self.nomGain[3]
-                )
-            else:
-                evt_dat = (
-                    dat_dat[gain_dat == 0] * self.nomGain[4]
-                    + dat_dat[gain_dat > 1] * self.nomGain[5]
-                )
-                # evt_dat = dat_dat[gain_dat==0]*100./3.+dat_dat[gain_dat>1]*100.
-
-            self.evt.dat = np.empty(
-                evt_dat.shape, dtype=np.float32
-            )  # can't reember why I'm doing this. I think for the data type.
-            self.evt.dat[:, :, :] = evt_dat[:, :, :]
 
         if (
             self.common_mode > 100
@@ -1769,7 +1727,7 @@ class Epix10k2MObject(TiledCameraObject):
             and self.local_gain.shape == self.evt.dat.shape
             and self.common_mode in [1, 5, 55, 10]
         ):
-            self.evt.dat *= self.local_gain  # apply own gain
+            self.evt.dat /= self.local_gain  # apply own gain
 
         # correct for area of pixels.
         if self.areas is not None:

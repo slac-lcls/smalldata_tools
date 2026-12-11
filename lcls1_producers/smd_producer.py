@@ -14,7 +14,6 @@ import logging
 import requests
 import sys
 from glob import glob
-from PIL import Image
 from requests.auth import HTTPBasicAuth
 from pathlib import Path
 from importlib import import_module
@@ -273,10 +272,6 @@ parser.add_argument('--default',
                     default=False)
 parser.add_argument('--image', 
                     help='save everything as image (use with care)',
-                    action='store_true', 
-                    default=False)
-parser.add_argument('--tiff', 
-                    help='save all images as single tiff (use with extreme care)',
                     action='store_true', 
                     default=False)
 parser.add_argument('--centerpix', 
@@ -587,11 +582,6 @@ if EODet is None:
 
 end_setup_dets = time.time()
 
-if args.tiff: # this needs to be done for S3DF
-    dirname = S3DF_BASE / f"{exp[:3]}/{exp}/scratch/run{int(run)}"
-    if not os.path.isdir(dirname):
-        os.makedirs(dirname)
-
 ds.break_after(args.nevents)
 start_evt_loop = time.time()
 for evt_num, evt in enumerate(ds.events()):
@@ -634,24 +624,6 @@ for evt_num, evt in enumerate(ds.events()):
                     det._storeSum[key] += 0
 
     small_data.event(userDict)
-
-    if args.tiff:
-        for key in userDict:
-            for skey in userDict[key]:
-                if skey.find('area')>=0 or skey.find('img')>=0:
-                   if len(userDict[key][skey].shape)==2:
-                       image = userDict[key][skey]
-                       try:
-                           mask_key = [ key for key in userDataCfg[key].keys() if key.find('mask_img')>=0 ]
-                           if len(mask_key)>0:
-                               maskImg = userDataCfg[key][mask_key[0]]
-                               imageMasked = np.ma.array(image, mask=maskImg)
-                               image = imageMasked.filled(fill_value=0)
-                       except:
-                           pass
-                       im = Image.fromarray(image)
-                       tiff_file = dirname / f"Run_{int(run)}_evt_{evt_num+1}_{key}.tiff"
-                       im.save(tiff_file)
 
     #here you can add any data you like: example is a product of the maximumof two area detectors.
     #try:
