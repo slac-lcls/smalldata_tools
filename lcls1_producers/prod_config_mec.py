@@ -3,14 +3,9 @@ import numpy as np
 # These lists are needed, do not delete them
 # If no detector in a given category, leave the corresponding
 # list empty.
-detnames = ['alvium_spot',
-            'alvium_nf_ff',
-            'Zyla_xray_east',
-            'alvium_tt',
-            'epix100a_2_bxrts',
-            'epix100a_1_xtcs',
-            'Epix10kaQuad2',
-            'Epix10kaQuad3']
+detnames = ['alvium_test',
+            'epix100a_droplet',
+            'Epix10kaQuad5']
 
 # 1) REGIONS OF INTEREST
 def getROIs(run):
@@ -21,29 +16,7 @@ def getROIs(run):
         run=int(run)
     ret_dict = {}
     if run > 0:
-        # Zyla_xray_east
-        roi_dict = {
-            'name':'ROI_0',
-            'writeArea': True,
-            'thresADU': None,
-            'ROI':[[157,487], [294,598]]
-        }
-        ret_dict['Zyla_xray_east'] = [ roi_dict ]
-
-        # epix100a_1_xtcs
-        roi0_dict = {'name':'ROI_0',
-                    'writeArea': True,
-                    'thresADU': None,
-                    'ROI':[[357,707], [0,768]],
-                    'pj': [{'name':'pj1', 'axis':0, 'thresADU': 0.0 }]}
-        roi1_dict = {'name':'ROI_1',
-                    'writeArea': True,
-                    'thresADU': 7.0,
-                    'ROI':[[357,707], [0,768]],
-                    'pj': [{'name':'pjt', 'axis':0, 'thresADU': 7.0 }]}
-        ret_dict['epix100a_1_xtcs'] = [ roi0_dict, roi1_dict ]
-
-        # epix100a_2_bxrts
+        # epix100a_droplet
         roi0_dict = {'name':'ROI_0',
                      'writeArea': True,
                      'thresADU': None,
